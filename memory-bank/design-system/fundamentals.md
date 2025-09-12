@@ -10,17 +10,20 @@
 
 ## Color System
 
-- **Primary**: Blue-based palette for main actions
-- **Secondary**: Gray-based palette for supporting elements
-- **Accent**: Green for success, red for errors, yellow for warnings
-- **Neutral**: Black, white, and gray scales
+- **Primary**: Vibrant yellow-green for main actions and focus states
+- **Secondary**: Warm orange-brown for supporting elements
+- **Muted**: Light yellow-gray for subtle backgrounds and disabled states
+- **Accent**: Light yellow-gray for highlights and attention-grabbing elements
+- **Destructive**: Warm orange-brown for errors and destructive actions
+- **Neutral**: OKLCH-based grays with purple undertones for text and borders
 
 ## Typography
 
-- **Font Family**: Geist Sans (primary), Geist Mono (code)
+- **Font Family**: Noto Sans Thai (primary), Noto Serif Thai (serif), monospace (code)
 - **Scale**: Consistent size progression
 - **Weights**: Regular, medium, semibold, bold
 - **Line Height**: Optimized for readability
+- **Letter Spacing**: Configurable tracking for better readability
 
 ## Spacing System
 

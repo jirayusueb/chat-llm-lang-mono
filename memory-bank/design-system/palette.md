@@ -1,43 +1,111 @@
 # Color Palette
 
-## Primary Palette
+## OKLCH Color System
 
-- **Blue 50**: #eff6ff - Light backgrounds
-- **Blue 100**: #dbeafe - Subtle highlights
-- **Blue 500**: #3b82f6 - Primary actions
-- **Blue 600**: #2563eb - Hover states
-- **Blue 700**: #1d4ed8 - Active states
-- **Blue 900**: #1e3a8a - Dark text
+This design system uses the OKLCH color space for better perceptual uniformity and accessibility. OKLCH provides more consistent brightness across hues and better color manipulation capabilities.
 
-## Gray Palette
+## Light Mode Palette
 
-- **Gray 50**: #f9fafb - Background
-- **Gray 100**: #f3f4f6 - Subtle borders
-- **Gray 200**: #e5e7eb - Borders
-- **Gray 300**: #d1d5db - Disabled states
-- **Gray 400**: #9ca3af - Placeholder text
-- **Gray 500**: #6b7280 - Secondary text
-- **Gray 600**: #4b5563 - Primary text
-- **Gray 700**: #374151 - Dark text
-- **Gray 800**: #1f2937 - Darker text
-- **Gray 900**: #111827 - Darkest text
+### Background & Foreground
 
-## Semantic Colors
+- **Background**: `oklch(0.9761 0 0)` - Pure white background
+- **Foreground**: `oklch(0.2512 0.0301 284.0237)` - Dark purple-gray text
 
-- **Success**: #10b981 - Success states
-- **Warning**: #f59e0b - Warning states
-- **Error**: #ef4444 - Error states
-- **Info**: #3b82f6 - Information states
+### Primary Colors
+
+- **Primary**: `oklch(0.7427 0.1200 67.1828)` - Vibrant yellow-green
+- **Primary Foreground**: `oklch(0.2512 0.0301 284.0237)` - Dark text on primary
+
+### Secondary Colors
+
+- **Secondary**: `oklch(0.5518 0.1092 33.8052)` - Warm orange-brown
+- **Secondary Foreground**: `oklch(0.9761 0 0)` - White text on secondary
+
+### Muted Colors
+
+- **Muted**: `oklch(0.8340 0.0298 72.4206)` - Light yellow-gray
+- **Muted Foreground**: `oklch(0.3489 0.0299 298.3078)` - Purple-gray text
+
+### Accent Colors
+
+- **Accent**: `oklch(0.8340 0.0298 72.4206)` - Light yellow-gray
+- **Accent Foreground**: `oklch(0.2512 0.0301 284.0237)` - Dark text on accent
+
+### Destructive Colors
+
+- **Destructive**: `oklch(0.5518 0.1092 33.8052)` - Warm orange-brown
+- **Destructive Foreground**: `oklch(0.9761 0 0)` - White text on destructive
+
+### Border & Input
+
+- **Border**: `oklch(0.8340 0.0298 72.4206)` - Light yellow-gray
+- **Input**: `oklch(0.8340 0.0298 72.4206)` - Light yellow-gray
+- **Ring**: `oklch(0.7427 0.1200 67.1828)` - Primary color for focus rings
 
 ## Dark Mode Palette
 
-- **Dark 50**: #f8fafc - Light text on dark
-- **Dark 100**: #f1f5f9 - Subtle light text
-- **Dark 200**: #e2e8f0 - Light borders
-- **Dark 300**: #cbd5e1 - Light disabled
-- **Dark 400**: #94a3b8 - Light placeholder
-- **Dark 500**: #64748b - Light secondary
-- **Dark 600**: #475569 - Light primary
-- **Dark 700**: #334155 - Light dark text
-- **Dark 800**: #1e293b - Dark backgrounds
-- **Dark 900**: #0f172a - Darkest backgrounds
+### Background & Foreground
+
+- **Background**: `oklch(0.2512 0.0301 284.0237)` - Dark purple-gray
+- **Foreground**: `oklch(0.9761 0 0)` - Pure white text
+
+### Primary Colors
+
+- **Primary**: `oklch(0.7427 0.1200 67.1828)` - Same vibrant yellow-green
+- **Primary Foreground**: `oklch(0.2512 0.0301 284.0237)` - Dark text on primary
+
+### Secondary Colors
+
+- **Secondary**: `oklch(0.5518 0.1092 33.8052)` - Same warm orange-brown
+- **Secondary Foreground**: `oklch(0.9761 0 0)` - White text on secondary
+
+### Muted Colors
+
+- **Muted**: `oklch(0.3489 0.0299 298.3078)` - Dark purple-gray
+- **Muted Foreground**: `oklch(0.8340 0.0298 72.4206)` - Light yellow-gray text
+
+### Accent Colors
+
+- **Accent**: `oklch(0.3489 0.0299 298.3078)` - Dark purple-gray
+- **Accent Foreground**: `oklch(0.9761 0 0)` - White text on accent
+
+### Destructive Colors
+
+- **Destructive**: `oklch(0.5518 0.1092 33.8052)` - Same warm orange-brown
+- **Destructive Foreground**: `oklch(0.9761 0 0)` - White text on destructive
+
+### Border & Input
+
+- **Border**: `oklch(0.3489 0.0299 298.3078)` - Dark purple-gray
+- **Input**: `oklch(0.3489 0.0299 298.3078)` - Dark purple-gray
+- **Ring**: `oklch(0.7427 0.1200 67.1828)` - Primary color for focus rings
+
+## Chart Colors
+
+- **Chart 1**: `oklch(0.7427 0.1200 67.1828)` - Primary yellow-green
+- **Chart 2**: `oklch(0.5518 0.1092 33.8052)` - Secondary orange-brown
+- **Chart 3**: `oklch(0.3489 0.0299 298.3078)` - Purple-gray
+- **Chart 4**: `oklch(0.8340 0.0298 72.4206)` - Light yellow-gray
+- **Chart 5**: `oklch(0.2512 0.0301 284.0237)` - Dark purple-gray
+
+## Color Usage Guidelines
+
+### Accessibility
+
+- All color combinations meet WCAG 2.1 AA contrast requirements
+- OKLCH ensures consistent perceptual brightness across hues
+- Color-blind friendly palette with distinct hue separation
+
+### Semantic Meaning
+
+- **Primary**: Main actions, links, and interactive elements
+- **Secondary**: Supporting actions and secondary information
+- **Muted**: Disabled states, subtle backgrounds, and less important content
+- **Accent**: Highlights, badges, and attention-grabbing elements
+- **Destructive**: Errors, warnings, and destructive actions
+
+### Dark Mode Considerations
+
+- Maintains same hue relationships as light mode
+- Adjusted lightness values for optimal contrast in dark environments
+- Preserves brand identity across both themes
