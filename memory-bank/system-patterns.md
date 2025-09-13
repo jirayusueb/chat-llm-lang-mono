@@ -9,12 +9,15 @@ graph TB
     subgraph "Frontend (Next.js)"
         UI[UI Components]
         Pages[Pages & Routes]
+        Features[Feature Modules]
+        Chat[Chat Feature]
         Auth[Auth Client]
         State[State Management]
     end
 
     subgraph "Backend (Elysia)"
         API[API Routes]
+        ChatAPI[Chat API]
         AuthServer[Auth Server]
         DB[Database Layer]
     end
@@ -24,9 +27,19 @@ graph TB
         Schema[Auth Schema]
     end
 
+    subgraph "AI Integration"
+        Ollama[Ollama Provider]
+        AI[AI SDK v5]
+    end
+
     UI --> Pages
-    Pages --> Auth
+    Pages --> Features
+    Features --> Chat
+    Chat --> Auth
     Auth --> API
+    API --> ChatAPI
+    ChatAPI --> AI
+    AI --> Ollama
     API --> AuthServer
     AuthServer --> DB
     DB --> SQLite
@@ -61,6 +74,17 @@ graph TB
 - **shadcn/ui**: Consistent UI component library
 - **TailwindCSS**: Utility-first styling
 - **TypeScript**: Strict type checking
+- **Feature Modules**: Organized by feature rather than file type
+- **IBM Plex Fonts**: Modern typography with Thai support
+
+### 5. Chat Implementation
+
+- **AI SDK v5**: Modern AI integration with streaming support
+- **Eden Treaty Client**: Type-safe API communication
+- **Ollama Provider**: Local AI model integration
+- **Zod Validation**: Runtime request validation
+- **Feature Architecture**: Modular chat feature organization
+- **Auto-scrolling**: Smooth conversation experience
 
 ## Design Patterns
 

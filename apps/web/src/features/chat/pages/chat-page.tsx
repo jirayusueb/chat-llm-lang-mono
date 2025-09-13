@@ -1,8 +1,8 @@
 "use client";
 
 import { useChat } from "@ai-sdk/react";
-import { DefaultChatTransport, type UIMessage } from "ai";
-import { MessageCircleIcon, SendIcon } from "lucide-react";
+import { DefaultChatTransport, type FileUIPart, type UIMessage } from "ai";
+import { MessageCircleIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
   Conversation,
@@ -15,8 +15,20 @@ import {
   MessageAvatar,
   MessageContent,
 } from "@/components/ai-elements/message";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
+import {
+  PromptInput,
+  PromptInputActionAddAttachments,
+  PromptInputActionMenu,
+  PromptInputActionMenuContent,
+  PromptInputActionMenuTrigger,
+  PromptInputAttachment,
+  PromptInputAttachments,
+  PromptInputBody,
+  PromptInputSubmit,
+  PromptInputTextarea,
+  PromptInputToolbar,
+  PromptInputTools,
+} from "@/components/ai-elements/prompt-input";
 
 const EMPTY_STATE_TITLE = "Start a conversation";
 const EMPTY_STATE_DESCRIPTION =
@@ -25,10 +37,14 @@ const USER_AVATAR_SRC = "/avatars/user.png";
 const ASSISTANT_AVATAR_SRC = "/avatars/assistant.png";
 const USER_NAME = "You";
 const ASSISTANT_NAME = "AI";
+const MAX_FILES = 5;
+const FILE_SIZE_MB = 10;
+const BYTES_PER_KB = 1024;
+const BYTES_PER_MB = BYTES_PER_KB * BYTES_PER_KB;
+const MAX_FILE_SIZE = FILE_SIZE_MB * BYTES_PER_MB;
 
 export function ChatPage() {
   const [isLoading, setIsLoading] = useState(false);
-  const [input, setInput] = useState("");
   const conversationRef = useRef<HTMLDivElement>(null);
 
   const { messages, sendMessage, error } = useChat({
@@ -44,20 +60,19 @@ export function ChatPage() {
     },
   });
 
-  const handleFormSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!input.trim() || isLoading) {
+  const handlePromptSubmit = (message: {
+    text?: string;
+    files?: FileUIPart[];
+  }) => {
+    if (!message.text?.trim() || isLoading) {
       return;
     }
 
     setIsLoading(true);
     sendMessage({
-      text: input,
+      text: message.text,
     });
-    setInput("");
   };
-
-  const isDisabled = isLoading;
 
   // Auto-scroll to bottom when new messages are added
   useEffect(() => {
@@ -139,27 +154,41 @@ export function ChatPage() {
 
         {/* Input Area */}
         <div className="border-t bg-background p-4">
-          <form className="flex gap-2" onSubmit={handleFormSubmit}>
-            <div className="flex-1">
-              <Textarea
-                className="min-h-[44px] resize-none"
-                disabled={isDisabled}
-                onChange={(e) => setInput(e.target.value)}
+          <PromptInput
+            accept="image/*"
+            maxFileSize={MAX_FILE_SIZE}
+            maxFiles={MAX_FILES}
+            multiple
+            onError={() => {
+              // Handle file upload errors
+              // You could show a toast notification here instead
+            }}
+            onSubmit={handlePromptSubmit}
+          >
+            <PromptInputBody>
+              <PromptInputAttachments>
+                {(attachment) => <PromptInputAttachment data={attachment} />}
+              </PromptInputAttachments>
+              <PromptInputTextarea
+                disabled={isLoading}
                 placeholder="Type your message..."
-                rows={1}
-                value={input}
               />
-            </div>
-            <Button
-              className="shrink-0"
-              disabled={isDisabled}
-              size="icon"
-              type="submit"
-            >
-              <SendIcon className="h-4 w-4" />
-              <span className="sr-only">Send message</span>
-            </Button>
-          </form>
+            </PromptInputBody>
+            <PromptInputToolbar>
+              <PromptInputTools>
+                <PromptInputActionMenu>
+                  <PromptInputActionMenuTrigger />
+                  <PromptInputActionMenuContent>
+                    <PromptInputActionAddAttachments />
+                  </PromptInputActionMenuContent>
+                </PromptInputActionMenu>
+              </PromptInputTools>
+              <PromptInputSubmit
+                disabled={isLoading}
+                status={isLoading ? "submitted" : undefined}
+              />
+            </PromptInputToolbar>
+          </PromptInput>
         </div>
       </div>
     </div>

@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans_Thai, IBM_Plex_Serif, IBM_Plex_Mono } from "next/font/google";
+import {
+  IBM_Plex_Mono,
+  IBM_Plex_Sans_Thai,
+  IBM_Plex_Serif,
+} from "next/font/google";
 import "../index.css";
 import Providers from "@/components/providers";
 
