@@ -1,4 +1,4 @@
-import { ChatPage } from "@/features/chat/pages/chat-page";
+import { ChatPage } from "@/features";
 
 export default function Home() {
   return <ChatPage />;

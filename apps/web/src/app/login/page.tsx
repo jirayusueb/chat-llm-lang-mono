@@ -1,4 +1,4 @@
-import { LoginPage } from "@/features/auth";
+import { LoginPage } from "@/features";
 
 export default function Page() {
   return <LoginPage />;
