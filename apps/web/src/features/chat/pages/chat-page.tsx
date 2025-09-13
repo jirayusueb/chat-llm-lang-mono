@@ -3,7 +3,7 @@
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type FileUIPart, type UIMessage } from "ai";
 import { MessageCircleIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Conversation,
   ConversationContent,
@@ -42,6 +42,65 @@ const FILE_SIZE_MB = 10;
 const BYTES_PER_KB = 1024;
 const BYTES_PER_MB = BYTES_PER_KB * BYTES_PER_KB;
 const MAX_FILE_SIZE = FILE_SIZE_MB * BYTES_PER_MB;
+
+// Custom wrapper component that handles form clearing
+function ChatPromptInput({
+  onMessageSubmit,
+  isLoading,
+}: {
+  onMessageSubmit: (message: { text?: string; files?: FileUIPart[] }) => void;
+  isLoading: boolean;
+}) {
+  const [key, setKey] = useState(0);
+
+  const handleSubmit = useCallback(
+    (message: { text?: string; files?: FileUIPart[] }) => {
+      onMessageSubmit(message);
+      // Force re-render to clear the form
+      setKey((prev) => prev + 1);
+    },
+    [onMessageSubmit]
+  );
+
+  return (
+    <PromptInput
+      accept="image/*"
+      key={key}
+      maxFileSize={MAX_FILE_SIZE}
+      maxFiles={MAX_FILES}
+      multiple
+      onError={() => {
+        // Handle file upload errors
+        // You could show a toast notification here instead
+      }}
+      onSubmit={handleSubmit}
+    >
+      <PromptInputBody>
+        <PromptInputAttachments>
+          {(attachment) => <PromptInputAttachment data={attachment} />}
+        </PromptInputAttachments>
+        <PromptInputTextarea
+          disabled={isLoading}
+          placeholder="Type your message..."
+        />
+      </PromptInputBody>
+      <PromptInputToolbar>
+        <PromptInputTools>
+          <PromptInputActionMenu>
+            <PromptInputActionMenuTrigger />
+            <PromptInputActionMenuContent>
+              <PromptInputActionAddAttachments />
+            </PromptInputActionMenuContent>
+          </PromptInputActionMenu>
+        </PromptInputTools>
+        <PromptInputSubmit
+          disabled={isLoading}
+          status={isLoading ? "submitted" : undefined}
+        />
+      </PromptInputToolbar>
+    </PromptInput>
+  );
+}
 
 export function ChatPage() {
   const [isLoading, setIsLoading] = useState(false);
@@ -154,41 +213,10 @@ export function ChatPage() {
 
         {/* Input Area */}
         <div className="border-t bg-background p-4">
-          <PromptInput
-            accept="image/*"
-            maxFileSize={MAX_FILE_SIZE}
-            maxFiles={MAX_FILES}
-            multiple
-            onError={() => {
-              // Handle file upload errors
-              // You could show a toast notification here instead
-            }}
-            onSubmit={handlePromptSubmit}
-          >
-            <PromptInputBody>
-              <PromptInputAttachments>
-                {(attachment) => <PromptInputAttachment data={attachment} />}
-              </PromptInputAttachments>
-              <PromptInputTextarea
-                disabled={isLoading}
-                placeholder="Type your message..."
-              />
-            </PromptInputBody>
-            <PromptInputToolbar>
-              <PromptInputTools>
-                <PromptInputActionMenu>
-                  <PromptInputActionMenuTrigger />
-                  <PromptInputActionMenuContent>
-                    <PromptInputActionAddAttachments />
-                  </PromptInputActionMenuContent>
-                </PromptInputActionMenu>
-              </PromptInputTools>
-              <PromptInputSubmit
-                disabled={isLoading}
-                status={isLoading ? "submitted" : undefined}
-              />
-            </PromptInputToolbar>
-          </PromptInput>
+          <ChatPromptInput
+            isLoading={isLoading}
+            onMessageSubmit={handlePromptSubmit}
+          />
         </div>
       </div>
     </div>

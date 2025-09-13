@@ -5,7 +5,7 @@ import { ollama } from "ollama-ai-provider-v2";
 import { z } from "zod";
 
 const INTERNAL_SERVER_ERROR_STATUS = 500;
-const DEFAULT_MODEL = "qwen3:4b";
+const DEFAULT_MODEL = "hf.co/scb10x/typhoon2.1-gemma3-4b-gguf:Q4_K_M";
 
 const ChatRequestSchema = z.object({
   id: z.string(),
