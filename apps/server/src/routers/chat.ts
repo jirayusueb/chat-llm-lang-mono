@@ -1,54 +1,137 @@
-import { convertToModelMessages, streamText } from "ai";
+import {
+  convertToModelMessages,
+  generateText,
+  streamText,
+  type UIDataTypes,
+  type UIMessagePart,
+  type UITools,
+} from "ai";
+import { eq } from "drizzle-orm";
 import { Elysia } from "elysia";
-import { ok, type Result } from "neverthrow";
 import { ollama } from "ollama-ai-provider-v2";
 import { z } from "zod";
+import { conversations, messages } from "@/db/schema";
+import { authPlugin } from "@/plugins/auth.plugin";
+import { databasePlugin } from "@/plugins/database.plugin";
+import { generateId } from "@/utils";
 
-const INTERNAL_SERVER_ERROR_STATUS = 500;
 const DEFAULT_MODEL = "hf.co/scb10x/typhoon2.1-gemma3-4b-gguf:Q4_K_M";
+const MAX_TITLE_LENGTH = 50;
+const GENERATE_TITLE_PROMPT = `Generate a short, descriptive title (max 50 characters) for a conversation that starts with: "{{TEXT}}"`;
+
+// const textPartSchema = z.object({
+//   type: z.literal("text"),
+//   text: z.string(),
+// });
+
+// const filePartSchema = z.object({
+//   type: z.literal("file"),
+//   file: z.object({
+//     name: z.string(),
+//     type: z.string(),
+//     size: z.number(),
+//   }),
+// });
+
+// const partSchema = z.union([textPartSchema, filePartSchema]);
 
 const ChatRequestSchema = z.object({
   id: z.string(),
-  messages: z.array(z.any()),
+  messages: z.array(
+    z.object({
+      id: z.string(),
+      role: z.enum(["user", "assistant", "system", "tool"]),
+      parts: z.array(z.any()),
+    })
+  ),
 });
 
-type ChatRequest = z.infer<typeof ChatRequestSchema>;
+export const chatRouter = new Elysia({ prefix: "/api/chat" })
+  .use(databasePlugin)
+  .use(authPlugin)
+  .post(
+    "/",
+    async ({ body, db, user }) => {
+      // Create Ollama model instance
+      const model = ollama(DEFAULT_MODEL);
 
-// Error types
-type ChatError =
-  | { type: "STREAM_ERROR"; message: string }
-  | { type: "UNKNOWN_ERROR"; message: string };
+      const conversation = await db.query.conversations.findFirst({
+        where: eq(conversations.id, body.id),
+      });
 
-function createStreamResponse(
-  messages: ChatRequest["messages"]
-): Result<Response, ChatError> {
-  // Create Ollama model instance
-  const model = ollama(DEFAULT_MODEL);
+      const lastMessage = body.messages.at(-1);
 
-  // Generate streaming response
-  const result = streamText({
-    model,
-    messages: convertToModelMessages(messages),
-  });
+      if (!lastMessage) {
+        return {
+          error: "No messages provided",
+        };
+      }
 
-  // Return the UI message stream response
-  return ok(result.toUIMessageStreamResponse());
-}
+      if (!conversation) {
+        const generateTitle = await generateText({
+          model,
+          prompt: GENERATE_TITLE_PROMPT.replace(
+            "{{TEXT}}",
+            lastMessage.parts[0].type === "text"
+              ? lastMessage.parts[0].text
+              : lastMessage.parts[0].file.name
+          ),
+        });
 
-export const chatRouter = new Elysia({ prefix: "/api/chat" }).post(
-  "/",
-  ({ body, set }) => {
-    // Create stream response using neverthrow
-    const streamResult = createStreamResponse(body.messages);
+        const title = generateTitle.text
+          .trim()
+          .replace(/['"]/g, "")
+          .substring(0, MAX_TITLE_LENGTH);
 
-    if (streamResult.isErr()) {
-      set.status = INTERNAL_SERVER_ERROR_STATUS;
-      return { error: streamResult.error.message };
+        await db.insert(conversations).values({
+          id: body.id,
+          userId: user.id,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          isArchived: false,
+          isDeleted: false,
+          title: title || "New Conversation",
+        });
+      }
+
+      await db.insert(messages).values({
+        id: generateId(),
+        content:
+          lastMessage.parts[0].type === "text"
+            ? lastMessage.parts[0].text
+            : lastMessage.parts[0].file.name,
+        role: lastMessage.role,
+        parts: lastMessage.parts,
+        conversationId: body.id,
+        userId: user.id,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+
+      // const messagesFromDB = await db.query.messages.findMany({
+      //   where: eq(messages.conversationId, body.id),
+      // });
+
+      const uiMessages = convertToModelMessages(
+        body.messages.map((message) => ({
+          role: message.role as "user" | "assistant" | "system",
+          parts: message.parts as UIMessagePart<UIDataTypes, UITools>[],
+        }))
+      );
+
+      // Generate streaming response
+      const result = streamText({
+        model,
+        messages: uiMessages,
+      });
+
+      // Return the UI message stream response with reasoning support
+      return result.toUIMessageStreamResponse({
+        sendReasoning: true,
+      });
+    },
+    {
+      body: ChatRequestSchema,
+      auth: true,
     }
-
-    return streamResult.value;
-  },
-  {
-    body: ChatRequestSchema,
-  }
-);
+  );

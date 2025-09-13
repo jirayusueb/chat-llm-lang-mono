@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { Elysia } from "elysia";
+import { openapiPlugin } from "@/plugins/openapi.plugin";
 import { auth } from "./lib/auth";
 import { corsPlugin } from "./plugins/cors.plugin";
 import { loggerPlugin } from "./plugins/logger.plugin";
@@ -12,6 +13,7 @@ const METHOD_NOT_ALLOWED = 405;
 const app = new Elysia()
   .use(loggerPlugin)
   .use(corsPlugin)
+  .use(openapiPlugin)
   .all("/api/auth/*", ({ request, set }) => {
     if (["POST", "GET"].includes(request.method)) {
       return auth.handler(request);
@@ -21,7 +23,10 @@ const app = new Elysia()
   })
   .use(healthRouter)
   .use(chatRouter)
-  .get("/", () => "OK")
+  .onError(({ error }) => {
+    // biome-ignore lint/suspicious/noConsole: <explanation>
+    console.error(error);
+  })
   .listen(PORT);
 
 export type App = typeof app;
