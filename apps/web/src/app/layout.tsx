@@ -6,6 +6,7 @@ import {
 } from "next/font/google";
 import "../index.css";
 import Providers from "@/components/providers";
+import { Toaster } from "@/components/ui/sonner";
 
 const ibmPlexSansThai = IBM_Plex_Sans_Thai({
   variable: "--font-sans",
@@ -44,6 +45,7 @@ export default function RootLayout({
         className={`${ibmPlexSansThai.variable} ${ibmPlexSerif.variable} ${ibmPlexMono.variable} antialiased`}
       >
         <Providers>
+          <Toaster />
           <div className="h-screen w-full">{children}</div>
         </Providers>
       </body>
