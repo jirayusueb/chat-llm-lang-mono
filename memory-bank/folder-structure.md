@@ -38,6 +38,7 @@ apps/web/
 │   │   ├── page.tsx        # Home page
 │   │   └── favicon.ico     # Site favicon
 │   ├── components/         # React components
+│   │   ├── ai-elements/    # AI chat components (20+ components)
 │   │   ├── ui/             # shadcn/ui components
 │   │   ├── header.tsx      # Navigation header
 │   │   ├── loader.tsx      # Loading component
@@ -47,6 +48,10 @@ apps/web/
 │   │   ├── sign-up-form.tsx # Sign-up form
 │   │   ├── theme-provider.tsx # Theme context
 │   │   └── user-menu.tsx   # User dropdown menu
+│   ├── features/           # Feature-based modules
+│   │   ├── auth/           # Authentication feature
+│   │   ├── chat/           # Chat feature with AI integration
+│   │   └── common/         # Shared components and utilities
 │   ├── lib/                # Utilities and configurations
 │   │   ├── auth-client.ts  # Better-Auth client
 │   │   └── utils.ts        # Utility functions
@@ -70,7 +75,12 @@ apps/server/
 │   │       └── auth.ts     # Authentication schema
 │   ├── lib/                # Core services
 │   │   └── auth.ts         # Better-Auth configuration
+│   ├── plugins/            # Custom middleware
+│   │   ├── cors.plugin.ts  # CORS configuration
+│   │   └── logger.plugin.ts # Logging middleware
 │   ├── routers/            # API route handlers
+│   │   ├── chat.ts         # Chat API routes
+│   │   ├── health.ts       # Health check routes
 │   │   └── index.ts        # Route definitions
 │   └── index.ts            # Main server entry point
 ├── local.db                # SQLite database file

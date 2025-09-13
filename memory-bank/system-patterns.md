@@ -67,6 +67,8 @@ graph TB
 - **Drizzle ORM**: Type-safe database operations
 - **Schema-First**: Database schema drives TypeScript types
 - **Migrations**: Version-controlled schema changes
+- **Chat Schema**: Conversations and messages tables with proper relationships
+- **User Relationships**: Foreign key constraints for data integrity
 
 ### 4. Frontend Architecture
 
@@ -85,6 +87,10 @@ graph TB
 - **Zod Validation**: Runtime request validation
 - **Feature Architecture**: Modular chat feature organization
 - **Auto-scrolling**: Smooth conversation experience
+- **AI Elements Library**: 20+ comprehensive chat components
+- **File Upload**: Multi-file support with validation and error handling
+- **User Experience**: Toast notifications, typing indicators, loading states
+- **Error Handling**: Result pattern with comprehensive error management
 
 ## Design Patterns
 
@@ -139,6 +145,8 @@ const users = await db.select().from(user).where(eq(user.email, email));
 - **Layout**: Root layout with providers and header
 - **Auth Forms**: Sign-in and sign-up forms
 - **UI Components**: Reusable shadcn/ui components
+- **AI Elements**: 20+ comprehensive chat components
+- **Chat Interface**: Full-featured chat with streaming and file upload
 - **Providers**: Context providers for state management
 
 ### Backend Services
