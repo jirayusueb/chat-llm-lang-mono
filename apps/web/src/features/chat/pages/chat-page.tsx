@@ -4,6 +4,7 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type FileUIPart, type UIMessage } from "ai";
 import { MessageCircleIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import {
   Conversation,
   ConversationContent,
@@ -62,6 +63,45 @@ function ChatPromptInput({
     [onMessageSubmit]
   );
 
+  const handleError = useCallback(
+    (
+      error:
+        | React.SyntheticEvent<HTMLFormElement, Event>
+        | {
+            code: "max_files" | "max_file_size" | "accept";
+            message: string;
+          }
+    ) => {
+      // Check if it's a file upload error object
+      if (error && typeof error === "object" && "code" in error) {
+        // Handle file upload errors with toast notifications
+        switch (error.code) {
+          case "max_files":
+            toast.error("Too many files", {
+              description: error.message,
+            });
+            break;
+          case "max_file_size":
+            toast.error("File too large", {
+              description: error.message,
+            });
+            break;
+          case "accept":
+            toast.error("Invalid file type", {
+              description: error.message,
+            });
+            break;
+          default:
+            toast.error("Upload error", {
+              description: error.message,
+            });
+        }
+      }
+      // If it's a form event, we don't need to handle it for file uploads
+    },
+    []
+  );
+
   return (
     <PromptInput
       accept="image/*"
@@ -69,10 +109,7 @@ function ChatPromptInput({
       maxFileSize={MAX_FILE_SIZE}
       maxFiles={MAX_FILES}
       multiple
-      onError={() => {
-        // Handle file upload errors
-        // You could show a toast notification here instead
-      }}
+      onError={handleError}
       onSubmit={handleSubmit}
     >
       <PromptInputBody>
@@ -110,9 +147,13 @@ export function ChatPage() {
     transport: new DefaultChatTransport({
       api: "http://localhost:3000/api/chat",
     }),
-    onError: (_chatError: Error) => {
-      // Handle chat error
+    onError: (chatError: Error) => {
+      // Handle chat error with toast notification
       setIsLoading(false);
+      toast.error("Chat error", {
+        description:
+          chatError.message || "Failed to send message. Please try again.",
+      });
     },
     onFinish: () => {
       setIsLoading(false);
@@ -130,6 +171,11 @@ export function ChatPage() {
     setIsLoading(true);
     sendMessage({
       text: message.text,
+    });
+
+    // Show success toast for message sent
+    toast.success("Message sent", {
+      description: "Your message has been sent successfully.",
     });
   };
 
