@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Noto_Sans_Thai, Noto_Serif_Thai } from "next/font/google";
 import "../index.css";
-import Header from "@/components/header";
 import Providers from "@/components/providers";
 
 const notoSansThai = Noto_Sans_Thai({
@@ -32,10 +31,7 @@ export default function RootLayout({
         className={`${notoSansThai.variable} ${notoSerifThai.variable} antialiased`}
       >
         <Providers>
-          <div className="grid h-svh grid-rows-[auto_1fr]">
-            <Header />
-            {children}
-          </div>
+          <div className="h-screen w-full">{children}</div>
         </Providers>
       </body>
     </html>
