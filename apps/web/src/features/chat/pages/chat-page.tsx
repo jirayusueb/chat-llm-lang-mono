@@ -30,6 +30,12 @@ import {
   PromptInputToolbar,
   PromptInputTools,
 } from "@/components/ai-elements/prompt-input";
+import {
+  Reasoning,
+  ReasoningContent,
+  ReasoningTrigger,
+} from "@/components/ai-elements/reasoning";
+import { getToken } from "@/lib/client";
 
 const EMPTY_STATE_TITLE = "Start a conversation";
 const EMPTY_STATE_DESCRIPTION =
@@ -146,6 +152,9 @@ export function ChatPage() {
   const { messages, sendMessage, error } = useChat({
     transport: new DefaultChatTransport({
       api: "http://localhost:3000/api/chat",
+      headers: {
+        Authorization: `Bearer ${getToken()}`,
+      },
     }),
     onError: (chatError: Error) => {
       // Handle chat error with toast notification
@@ -214,12 +223,38 @@ export function ChatPage() {
                         }
                       />
                       <MessageContent>
-                        <div className="whitespace-pre-wrap">
-                          {message.parts
-                            .filter((part) => part.type === "text")
-                            .map((part) => part.text)
-                            .join("")}
-                        </div>
+                        {message.parts.map((part, index) => {
+                          switch (part.type) {
+                            case "text":
+                              return (
+                                <div
+                                  className="whitespace-pre-wrap"
+                                  key={`${message.id}-${index}`}
+                                >
+                                  {part.text}
+                                </div>
+                              );
+                            case "reasoning":
+                              return (
+                                <Reasoning
+                                  className="w-full"
+                                  isStreaming={
+                                    isLoading &&
+                                    index === message.parts.length - 1 &&
+                                    message.id === messages.at(-1)?.id
+                                  }
+                                  key={`${message.id}-${index}`}
+                                >
+                                  <ReasoningTrigger />
+                                  <ReasoningContent>
+                                    {part.text}
+                                  </ReasoningContent>
+                                </Reasoning>
+                              );
+                            default:
+                              return null;
+                          }
+                        })}
                       </MessageContent>
                     </Message>
                   ))}
