@@ -1,18 +1,27 @@
 import type { Metadata } from "next";
-import { Noto_Sans_Thai, Noto_Serif_Thai } from "next/font/google";
+import { IBM_Plex_Sans_Thai, IBM_Plex_Serif, IBM_Plex_Mono } from "next/font/google";
 import "../index.css";
 import Providers from "@/components/providers";
 
-const notoSansThai = Noto_Sans_Thai({
+const ibmPlexSansThai = IBM_Plex_Sans_Thai({
   variable: "--font-sans",
   subsets: ["thai", "latin"],
   display: "swap",
+  weight: ["100", "200", "300", "400", "500", "600", "700"],
 });
 
-const notoSerifThai = Noto_Serif_Thai({
+const ibmPlexSerif = IBM_Plex_Serif({
   variable: "--font-serif",
-  subsets: ["thai", "latin"],
+  subsets: ["latin"],
   display: "swap",
+  weight: ["100", "200", "300", "400", "500", "600", "700"],
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  variable: "--font-mono",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["100", "200", "300", "400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -28,7 +37,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${notoSansThai.variable} ${notoSerifThai.variable} antialiased`}
+        className={`${ibmPlexSansThai.variable} ${ibmPlexSerif.variable} ${ibmPlexMono.variable} antialiased`}
       >
         <Providers>
           <div className="h-screen w-full">{children}</div>
