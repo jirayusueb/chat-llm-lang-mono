@@ -15,8 +15,11 @@
     "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
+    "@ai-sdk/langchain": "^1.0.44",
     "@elysiajs/cors": "^1.4.0",
     "@elysiajs/openapi": "^1.4.0",
+    "@langchain/core": "^0.3.75",
+    "@langchain/ollama": "^0.2.4",
     "@libsql/client": "^0.15.9",
     "@types/uuid": "^10.0.0",
     "ai": "^5.0.42",
