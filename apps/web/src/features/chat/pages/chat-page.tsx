@@ -151,7 +151,7 @@ export function ChatPage() {
 
   const { messages, sendMessage, error } = useChat({
     transport: new DefaultChatTransport({
-      api: "http://localhost:3000/api/chat",
+      api: "http://localhost:3000/api/v2/chat",
       headers: {
         Authorization: `Bearer ${getToken()}`,
       },
