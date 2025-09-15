@@ -1,8 +1,13 @@
+import { toUIMessageStream } from "@ai-sdk/langchain";
+import { ChatPromptTemplate } from "@langchain/core/prompts";
+import { ChatOllama } from "@langchain/ollama";
 import {
   convertToModelMessages,
+  createUIMessageStreamResponse,
   generateText,
   streamText,
   type UIDataTypes,
+  type UIMessage,
   type UIMessagePart,
   type UITools,
 } from "ai";
@@ -46,7 +51,7 @@ const ChatRequestSchema = z.object({
   ),
 });
 
-export const chatRouter = new Elysia({ prefix: "/api/chat" })
+export const chatRouter = new Elysia({ prefix: "/api/v1/chat" })
   .use(databasePlugin)
   .use(authPlugin)
   .post(
@@ -108,10 +113,6 @@ export const chatRouter = new Elysia({ prefix: "/api/chat" })
         updatedAt: new Date(),
       });
 
-      // const messagesFromDB = await db.query.messages.findMany({
-      //   where: eq(messages.conversationId, body.id),
-      // });
-
       const uiMessages = convertToModelMessages(
         body.messages.map((message) => ({
           role: message.role as "user" | "assistant" | "system",
@@ -135,3 +136,34 @@ export const chatRouter = new Elysia({ prefix: "/api/chat" })
       auth: true,
     }
   );
+
+export const chatV2Router = new Elysia({ prefix: "/api/v2/chat" }).post(
+  "/",
+  async ({ body }) => {
+    const msgs = body.messages as UIMessage[];
+
+    const prompt = ChatPromptTemplate.fromMessages([
+      ["system", "You are a helpful and friendly AI assistant."],
+      // แปลง UIMessage ให้เป็นรูปแบบที่ LangChain เข้าใจ
+      ...convertToModelMessages(msgs),
+    ]);
+
+    const model = new ChatOllama({
+      model: DEFAULT_MODEL,
+      temperature: 0.7,
+      streaming: true,
+    });
+
+    const chain = prompt.pipe(model);
+
+    const stream = await chain.stream({});
+
+    return createUIMessageStreamResponse({
+      stream: toUIMessageStream(stream),
+    });
+  },
+  {
+    body: ChatRequestSchema,
+    auth: true,
+  }
+);
