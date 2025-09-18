@@ -1,24 +1,26 @@
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import {
+  boolean,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+} from "drizzle-orm/pg-core";
 import { user } from "./auth";
 
-export const conversations = sqliteTable("conversations", {
+export const conversations = pgTable("conversations", {
   id: text("id").primaryKey(),
   title: text("title").notNull(),
   userId: text("user_id")
     .notNull()
     .references(() => user.id, { onDelete: "cascade" }),
-  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
-  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
-  lastMessageAt: integer("last_message_at", { mode: "timestamp" }),
-  isArchived: integer("is_archived", { mode: "boolean" })
-    .notNull()
-    .default(false),
-  isDeleted: integer("is_deleted", { mode: "boolean" })
-    .notNull()
-    .default(false),
+  createdAt: timestamp("created_at").notNull(),
+  updatedAt: timestamp("updated_at").notNull(),
+  lastMessageAt: timestamp("last_message_at"),
+  isArchived: boolean("is_archived").notNull().default(false),
+  isDeleted: boolean("is_deleted").notNull().default(false),
 });
 
-export const messages = sqliteTable("messages", {
+export const messages = pgTable("messages", {
   id: text("id").primaryKey(),
   content: text("content").notNull(),
   role: text("role", {
@@ -30,18 +32,18 @@ export const messages = sqliteTable("messages", {
   userId: text("user_id")
     .notNull()
     .references(() => user.id, { onDelete: "cascade" }),
-  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
-  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  createdAt: timestamp("created_at").notNull(),
+  updatedAt: timestamp("updated_at").notNull(),
   // Message parts (text, files, etc.)
-  parts: text("parts", { mode: "json" }).notNull(),
+  parts: text("parts").notNull(), // JSON stored as text in PostgreSQL
   // AI-specific fields
   model: text("model"),
   tokens: integer("tokens"),
   finishReason: text("finish_reason"),
   // File attachments
-  attachments: text("attachments", { mode: "json" }),
+  attachments: text("attachments"), // JSON stored as text in PostgreSQL
   // Message metadata
-  metadata: text("metadata", { mode: "json" }),
+  metadata: text("metadata"), // JSON stored as text in PostgreSQL
 });
 
 // Type exports

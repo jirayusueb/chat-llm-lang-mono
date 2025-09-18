@@ -27,6 +27,13 @@
       "performance": {
         "noNamespaceImport": "off",
         "noBarrelFile": "off"
+      },
+      "nursery": {
+        "useConsistentTypeDefinitions": "off",
+        "noShadow": "off"
+      },
+      "suspicious": {
+        "noConsole": "off"
       }
     }
   }

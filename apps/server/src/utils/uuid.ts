@@ -22,7 +22,6 @@ const UUID_REGEX =
 export function generateUuidV7(): string {
   return uuidv7();
 }
-
 /**
  * Generate a UUID v4 (random UUID)
  *
@@ -49,15 +48,11 @@ export function generateUuid(version: 4 | 7 = 7): string {
     );
   }
 
-  switch (version) {
-    case UUID_VERSION_4:
-      return generateUuidV4();
-    case UUID_VERSION_7:
-      return generateUuidV7();
-    default:
-      // This should never happen due to the validation above, but satisfies linter
-      throw new Error(`Unsupported UUID version: ${version}`);
+  if (version === UUID_VERSION_4) {
+    return generateUuidV4();
   }
+
+  return generateUuidV7();
 }
 
 /**

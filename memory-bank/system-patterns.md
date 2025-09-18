@@ -138,6 +138,29 @@ app.get("/api/endpoint", async (context) => {
 const users = await db.select().from(user).where(eq(user.email, email));
 ```
 
+### 5. Selection Pattern
+
+```typescript
+// Select utility for conditional value selection
+import { select, selectResult, selectMany } from "@/utils/select";
+
+// Value-based selection
+const result = select(5, 5, "default"); // "default"
+
+// Function-based selection
+const result = select(10, (v) => v > 5, "small"); // "small"
+
+// Result-based selection
+const result = select(ok("success"), (r) => r.isOk(), "error"); // "success"
+
+// Multiple conditions
+const result = selectMany(
+  5,
+  [(v) => v > 10, (v) => v === 5, (v) => v < 0],
+  "default"
+); // 5 (second condition matches)
+```
+
 ## Component Relationships
 
 ### Frontend Components
